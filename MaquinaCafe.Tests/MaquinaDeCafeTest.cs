@@ -142,5 +142,67 @@ namespace MaquinaCafe.Tests
 
             Assert.AreEqual("Felicitaciones", resultado);
         }
+
+        [TestMethod]
+        public void DeberiaDevolverNullParaTipoDeVasoDesconocidoONulo()
+        {
+            Assert.IsNull(maquinaDeCafe.GetTipoDeVaso("gigante"));
+            Assert.IsNull(maquinaDeCafe.GetTipoDeVaso(null!));
+            Assert.IsNull(maquinaDeCafe.GetTipoDeVaso("   "));
+        }
+
+        [TestMethod]
+        public void DeberiaIgnorarMayusculasYEspaciosEnTipoDeVaso()
+        {
+            Assert.AreEqual(vasosGrande, maquinaDeCafe.GetTipoDeVaso("  GRANDE "));
+            Assert.AreEqual(vasosPequeno, maquinaDeCafe.GetTipoDeVaso("pequeño"));
+        }
+
+        [TestMethod]
+        public void DeberiaDevolverNoHayVasosSiElVasoEsNulo()
+        {
+            Assert.AreEqual("No hay Vasos", maquinaDeCafe.GetVasoDeCafe(null, 1, 0));
+        }
+
+        [TestMethod]
+        public void DeberiaRechazarCantidadesInvalidasSinModificarInventario()
+        {
+            Assert.AreEqual("Cantidad invalida", maquinaDeCafe.GetVasoDeCafe(vasosPequeno, 0, 1));
+            Assert.AreEqual("Cantidad invalida", maquinaDeCafe.GetVasoDeCafe(vasosPequeno, -1, 1));
+            Assert.AreEqual("Cantidad invalida", maquinaDeCafe.GetVasoDeCafe(vasosPequeno, 1, -5));
+            Assert.AreEqual(50, cafetera.CantidadCafe);
+            Assert.AreEqual(5, vasosPequeno.CantidadVasos);
+            Assert.AreEqual(20, azucarero.CantidadAzucar);
+        }
+
+        [TestMethod]
+        public void DeberiaPermitirServirSinAzucar()
+        {
+            Assert.AreEqual("Felicitaciones", maquinaDeCafe.GetVasoDeCafe(vasosPequeno, 1, 0));
+            Assert.AreEqual(20, azucarero.CantidadAzucar);
+        }
+
+        [TestMethod]
+        public void NoDeberiaModificarInventarioSiFaltaAlgunInsumo()
+        {
+            azucarero = new Azucarero(1);
+            maquinaDeCafe.Azucarero = azucarero;
+
+            maquinaDeCafe.GetVasoDeCafe(vasosPequeno, 1, 3);
+
+            Assert.AreEqual(5, vasosPequeno.CantidadVasos);
+            Assert.AreEqual(50, cafetera.CantidadCafe);
+            Assert.AreEqual(1, azucarero.CantidadAzucar);
+        }
+
+        [TestMethod]
+        public void DeberiaAceptarExactamenteElCafeDisponible()
+        {
+            cafetera = new Cafetera(10);
+            maquinaDeCafe.Cafetera = cafetera;
+
+            Assert.AreEqual("Felicitaciones", maquinaDeCafe.GetVasoDeCafe(vasosPequeno, 1, 0));
+            Assert.AreEqual(0, cafetera.CantidadCafe);
+        }
     }
 }

@@ -8,19 +8,24 @@ namespace MaquinaCafe
 {
     public class MaquinaDeCafe
     {
-        public Cafetera Cafetera { get; set; }
-        public Vaso VasosPequeno { get; set; }
-        public Vaso VasosMediano { get; set; }
-        public Vaso VasosGrande { get; set; }
-        public Azucarero Azucarero { get; set; }
+        public Cafetera Cafetera { get; set; } = null!;
+        public Vaso VasosPequeno { get; set; } = null!;
+        public Vaso VasosMediano { get; set; } = null!;
+        public Vaso VasosGrande { get; set; } = null!;
+        public Azucarero Azucarero { get; set; } = null!;
 
         public MaquinaDeCafe()
         {
         }
 
-        public Vaso GetTipoDeVaso(string tipoDeVaso)
+        public Vaso? GetTipoDeVaso(string tipoDeVaso)
         {
-            switch (tipoDeVaso.ToLower())
+            if (string.IsNullOrWhiteSpace(tipoDeVaso))
+            {
+                return null;
+            }
+
+            switch (tipoDeVaso.Trim().ToLower())
             {
                 case "pequeno":
                 case "pequeño":
@@ -37,8 +42,13 @@ namespace MaquinaCafe
             }
         }
 
-        public string GetVasoDeCafe(Vaso vaso, int cantidadDeVasos, int cantidadDeAzucar)
+        public string GetVasoDeCafe(Vaso? vaso, int cantidadDeVasos, int cantidadDeAzucar)
         {
+            if (cantidadDeVasos <= 0 || cantidadDeAzucar < 0)
+            {
+                return "Cantidad invalida";
+            }
+
             if (vaso == null || !vaso.HasVasos(cantidadDeVasos))
             {
                 return "No hay Vasos";
